@@ -1,0 +1,5 @@
+# tarx defaults
+[tarx]
+create_flags = '-czf'
+extract_flags = '-xzf'
+max_members = '10000'
