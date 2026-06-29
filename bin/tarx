@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+ROOT_DIR="$(cd -- "$SCRIPT_DIR/.." && pwd)"
+# shellcheck source=../lib/tarx_common.sh
+source "$ROOT_DIR/lib/tarx_common.sh"
+
+usage() {
+  cat <<'EOF'
+usage: tarx [--config PATH] <command> [args]
+
+commands:
+  create ARCHIVE PATH...   create a gzipped archive from safe relative paths
+  extract ARCHIVE DEST     validate and extract an archive into DEST
+  list ARCHIVE             list archive members
+EOF
+}
+
+main() {
+  local config="$ROOT_DIR/config/tarx.toml"
+  local command=""
+  local -a args=()
+
+  while (( $# > 0 )); do
+    case "$1" in
+      --config)
+        [[ $# -ge 2 ]] || die "--config needs a path"
+        config="$2"
+        shift 2
+        ;;
+      -h|--help)
+        usage
+        return 0
+        ;;
+      --)
+        shift
+        args+=("$@")
+        break
+        ;;
+      -*)
+        die "unknown option: $1"
+        ;;
+      *)
+        command="$1"
+        shift
+        args+=("$@")
+        break
+        ;;
+    esac
+  done
+
+  [[ -n "$command" ]] || { usage >&2; return 2; }
+  load_config "$config"
+
+  case "$command" in
+    create)
+      create_archive "${args[@]}"
+      ;;
+    extract)
+      [[ ${#args[@]} -eq 2 ]] || die "extract needs ARCHIVE DEST"
+      extract_archive "${args[0]}" "${args[1]}"
+      ;;
+    list)
+      [[ ${#args[@]} -eq 1 ]] || die "list needs ARCHIVE"
+      list_archive "${args[0]}"
+      ;;
+    *)
+      die "unknown command: $command"
+      ;;
+  esac
+}
+
+main "$@"
