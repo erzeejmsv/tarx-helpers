@@ -60,7 +60,7 @@ alpha
 ## Safety notes
 
 - Absolute paths, `..` components, repeated slashes, and empty members are rejected before extraction.
-- The member limit is checked while listing the archive.
+- The member limit is counted from `tar -tf` output before extraction writes any file.
 - Existing destination files are overwritten by tar's default behavior; use a clean directory when testing.
 
 ## Tests
